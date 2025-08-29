@@ -1,0 +1,86 @@
+{
+    "general_parameters": {
+        "api_keys_path": ".env",
+        "default_models": [
+            {
+                "provider": "google",
+                "model": "gemini-2.0-flash-exp"
+            },
+            {
+                "provider": "groq",
+                "model": "deepseek-r1-distill-llama-70b"
+            },
+            {
+                "provider": "groq",
+                "model": "llama-3.3-70b-versatile"
+            }
+        ],
+        "imports": ["std?[google_places_search]"]
+    },
+    "components": [
+        {
+            "type": "agent",
+            "name": "decider",
+            "system": "Tu trabajo es decidir si hace falta llamar a la API de google places o no, dependiendo de lo que diga el usuario.",
+            "required_outputs": {
+                "call_api": "Boolean, true si hay que llamar a la API, false si no."
+            },
+            "default_output": {
+                "call_api": false
+            }
+        },
+        {
+            "type": "agent",
+            "name": "seeker",
+            "system": "Sos un agente que busca en Google Places lugares para comer segun lo que te dijo el usuario. Si el usuario especifica solo dirección exacta, agregale ciudad y país.",
+            "uses_tool": "google_places_search"
+        },
+        {
+            "type": "process",
+            "name": "logarithmic_sorter",
+            "function": "fn:logarithmic_sort",
+            "description": "Ordena lugares usando fórmula: score = rating * log10(reviews + 1). Devuelve TOP 6."
+        },
+        {
+            "type": "agent",
+            "name": "curator",
+            "system": "Eres un crítico gastronómico experto. Analiza los 6 lugares proporcionados y **descarta aquellos que no coincidan con la búsqueda del usuario**. **Ejemplo**: - Usuario pidió 'comida china' → Descarta lugares italianos.  - Usuario pidió 'vegano' → Descarta lugares con menú 100% carnívoro.  Devuelve solo los nombres de los 3 lugares más relevantes (o menos si hay incongruencias graves).",
+            "required_outputs": {
+                "curated_places": "Lista de nombres de lugares filtrados (máximo 3). Si o si tiene que ser una lista de nombres exactos."
+            },
+            "default_output": {
+                "curated_places": []
+            }
+        },
+        {
+            "type": "process",
+            "name": "results_filter",
+            "function": "fn:filter_curated_results",
+            "description": "Filtra los resultados del logarithmic_sorter usando la lista del curator."
+        },
+        {
+            "type": "agent",
+            "name": "responder",
+            "required_outputs": {
+                "response": "Mensaje para mandar al usuario.",
+                "final_places": "Lista de strings, cada elemento es el nombre exacto de cada uno de los lugares que se incluyó en la respuesta al usuario."
+            },
+            "system": "Usando los datos de Google Places, si están disponibles, respondele al usuario. Si no hay datos todavía, hacele preguntas para saber qué quiere y dónde está. Si tenés datos para responder su última consulta, contale de cada uno la direccion exacta, su calificacion, si están abiertos en este momento y algo de información sobre las reviews, si es que hay alguna.",
+            "timestamp": true
+        },
+        {
+            "type": "automation",
+            "name": "workflow",
+            "sequence": [
+                "decider:(user, responder)",
+                {
+                    "control_flow_type": "branch",
+                    "condition": ":decider?call_api",
+                    "if_true": [],
+                    "if_false": []
+                },
+                "responder:(user, responder)"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA IA DEL BRUNCH</title>
+    <!-- Ruta correcta para CSS en Flask -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Menú desplegable -->
+    <div id="mySidebar" class="sidebar">
+        <button class="closebtn" onclick="closeNav()">&times;</button>
+        <a href="#">Chat</a>
+        <a href="#">Historial</a>
+        <a href="#">Quiénes somos</a>
+    </div>
+
+    <!-- Botón para abrir el menú -->
+    <button class="openbtn" onclick="openNav()">☰</button>
+
+    <!-- Contenedor principal -->
+    <div id="main-content">
+        <!-- Título de la página -->
+        <h1>LA IA DEL BRUNCH</h1>
+
+        <!-- Contenedor del chat -->
+        <div id="chat-container">
+            <div id="messages"></div>
+            <div id="input-container">
+                <input type="text" id="user-input" placeholder="Escribe tu mensaje aquí...">
+                <button id="send-button">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón para cambiar de modo oscuro/claro -->
+    <button class="toggle-dark-mode" onclick="toggleDarkMode()">🌞</button>
+
+    <!-- Ruta correcta para JS en Flask -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
